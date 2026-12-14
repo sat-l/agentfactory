@@ -21,6 +21,14 @@ const apps = (await getCollection('apps')).sort(
 
   <section id="about" class="about">
     <h2 class="label">{site.about.heading}</h2>
+    <a class="profile" href={`https://github.com/${site.githubUser}`} target="_blank" rel="noopener">
+      <img src={site.about.profile.avatar} alt="" width="56" height="56" loading="lazy" />
+      <span>
+        <b>{site.githubUser}</b>
+        <i>{site.about.profile.bio}</i>
+        <small>github.com/{site.githubUser}</small>
+      </span>
+    </a>
     {site.about.paragraphs.map((p) => <p>{p}</p>)}
   </section>
 </Base>
@@ -34,4 +42,11 @@ const apps = (await getCollection('apps')).sort(
   .label span { font-weight: 400; margin-left: 6px; }
   .about { margin-top: 64px; }
   .about p { margin: 18px 0 0; }
+  .about p:last-child { font-style: italic; }
+  .profile { display: flex; gap: 16px; align-items: center; margin-top: 24px; text-decoration: none; }
+  .profile img { border: 1px solid var(--rule); filter: grayscale(1); }
+  .profile span { display: flex; flex-direction: column; line-height: 1.35; }
+  .profile i { color: var(--muted); }
+  .profile small { font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+  .profile:hover b { text-decoration: underline; }
 </style>
