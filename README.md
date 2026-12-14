@@ -23,6 +23,7 @@ Frontmatter fields
 ```
 title        required   App name
 tagline      required   One-line pitch
+credit                  Optional credit line under the tagline
 repo         required   owner/name on GitHub (must be public for stats)
 web                     URL of the live web app
 download                "releases" (latest GitHub Release) or any URL

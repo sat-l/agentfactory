@@ -9,6 +9,7 @@ const apps = defineCollection({
     z.object({
       title: z.string(),
       tagline: z.string(),
+      credit: z.string().optional(), // shown under the tagline, e.g. who built it
       repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'use "owner/name"'),
       web: z.string().url().optional(), // live web app URL
       download: z.union([z.literal('releases'), z.string().url()]).optional(), // 'releases' = GitHub latest release

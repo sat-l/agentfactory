@@ -16,6 +16,7 @@ const shot = d.screenshots[0];
   <div>
     <h3><a href={href}>{d.title}</a></h3>
     <p>{d.tagline}</p>
+    {d.credit && <p class="credit">{d.credit}</p>}
     <div class="meta">
       {d.status !== 'live' && <span class="status">{d.status}</span>}
       {d.platforms.length > 0 && <span>{d.platforms.join(', ')}</span>}
@@ -33,5 +34,6 @@ const shot = d.screenshots[0];
   h3 a { text-decoration: none; }
   h3 a:hover { text-decoration: underline; }
   p { margin: 0 0 8px; }
+  .credit { font-style: italic; color: var(--muted); font-size: 16px; margin-top: -4px; }
   @media (max-width: 560px) { .row { grid-template-columns: 96px 1fr; gap: 16px; } h3 { font-size: 19px; } }
 </style>
