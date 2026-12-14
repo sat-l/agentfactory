@@ -1,6 +1,6 @@
 // Edit this file to make the store yours.
 export const site = {
-  name: 'Satish’s App Shelf',
+  name: "sat-l's factory apps",
   githubUser: 'sat-l', // used for the site URL and profile links
   tagline: 'Small apps, built fast, shipped in the open.',
   about: {
