@@ -1,0 +1,83 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getStats, fmtDate } from '../../lib/github';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props;
+const d = app.data;
+const { Content } = await render(app);
+const stats = await getStats(d.repo);
+const repoUrl = `https://github.com/${d.repo}`;
+const downloadUrl = d.download === 'releases' ? (stats?.release?.url ?? `${repoUrl}/releases`) : d.download;
+const og = d.screenshots[0] && (await getImage({ src: d.screenshots[0].src, width: 1200, format: 'png' })).src;
+---
+<Base title={d.title} description={d.tagline} image={og}>
+  <section class="header">
+    <div class="icon">{d.icon}</div>
+    <div class="meta">
+      <h1>{d.title} {d.status !== 'live' && <span class={`pill status-${d.status}`}>{d.status}</span>}</h1>
+      <p class="tagline">{d.tagline}</p>
+      <div class="actions">
+        {d.web && <a class="btn primary" href={d.web} target="_blank" rel="noopener">▶ Open web app</a>}
+        {downloadUrl && (
+          <a class={`btn ${d.web ? '' : 'primary'}`} href={downloadUrl} target="_blank" rel="noopener">
+            ⬇ Download{stats?.release && d.download === 'releases' ? ` ${stats.release.tag}` : ''}
+          </a>
+        )}
+        <a class="btn" href={repoUrl} target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  {d.screenshots.length > 0 && (
+    <section class="shots">
+      {d.screenshots.map((s) => (
+        <a href={s.src.src} target="_blank"><Image src={s.src} alt={s.alt} width={900} /></a>
+      ))}
+    </section>
+  )}
+
+  <div class="layout">
+    <article class="content"><Content /></article>
+    <aside class="facts">
+      <h3>Info</h3>
+      <dl>
+        {stats && <><dt>Stars</dt><dd>★ {stats.stars}</dd></>}
+        {stats && <><dt>Forks</dt><dd>{stats.forks}</dd></>}
+        {stats?.release && <><dt>Latest release</dt><dd><a href={stats.release.url}>{stats.release.tag}</a> · {fmtDate(stats.release.publishedAt)}</dd></>}
+        {stats?.release && <><dt>Downloads</dt><dd>{stats.release.downloads} (latest release)</dd></>}
+        {stats && <><dt>Last commit</dt><dd>{fmtDate(stats.pushedAt)}</dd></>}
+        {stats?.language && <><dt>Language</dt><dd>{stats.language}</dd></>}
+        {stats?.license && <><dt>License</dt><dd>{stats.license}</dd></>}
+        {d.platforms.length > 0 && <><dt>Platforms</dt><dd>{d.platforms.join(', ')}</dd></>}
+        <dt>Added</dt><dd>{fmtDate(d.added.toISOString())}</dd>
+        {d.tags.length > 0 && <><dt>Tags</dt><dd>{d.tags.map((t) => <span class="pill">{t}</span>)}</dd></>}
+      </dl>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .header { display: flex; gap: 24px; align-items: center; padding: 40px 0 28px; flex-wrap: wrap; }
+  .icon { font-size: 4rem; width: 110px; height: 110px; display: grid; place-items: center; background: var(--accent-soft); border-radius: 24px; }
+  .meta { flex: 1; min-width: 260px; }
+  h1 { margin: 0; font-size: 2rem; display: flex; align-items: center; gap: 12px; }
+  .tagline { color: var(--muted); margin: 6px 0 16px; font-size: 1.05rem; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .shots { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
+  .shots a { flex: 0 0 auto; scroll-snap-align: start; }
+  .shots :global(img) { height: 360px; width: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+  .layout { display: grid; grid-template-columns: 1fr 280px; gap: 32px; margin-top: 28px; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .shots :global(img) { height: 220px; } }
+  .facts { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; align-self: start; }
+  .facts h3 { margin: 0 0 8px; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .9rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+</style>

@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AppCard from '../components/AppCard.astro';
+import { site } from '../site.config';
+import { getStats } from '../lib/github';
+
+const apps = (await getCollection('apps')).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.added.valueOf() - a.data.added.valueOf(),
+);
+const tags = [...new Set(apps.flatMap((a) => a.data.tags))].sort();
+const allStats = await Promise.all(apps.map((a) => getStats(a.data.repo)));
+const totalStars = allStats.reduce((n, s) => n + (s?.stars ?? 0), 0);
+---
+<Base>
+  <section class="hero">
+    <h1>{site.name}</h1>
+    <p class="tagline">{site.tagline}</p>
+    <div class="stats big">
+      <span><b>{apps.length}</b> apps</span>
+      <span><b>{totalStars}</b> stars</span>
+      <span><b>{apps.filter((a) => a.data.web).length}</b> run in the browser</span>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="filters">
+      <button class="chip active" data-tag="">All</button>
+      {tags.map((t) => <button class="chip" data-tag={t}>{t}</button>)}
+    </div>
+    <div class="grid">
+      {apps.map((app) => <AppCard app={app} />)}
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <h2>{site.about.heading}</h2>
+    {site.about.paragraphs.map((p) => <p>{p}</p>)}
+  </section>
+</Base>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cards = document.querySelectorAll<HTMLElement>('.grid > article');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.toggle('active', c === chip));
+      const tag = chip.dataset.tag;
+      cards.forEach((card) => {
+        card.hidden = !!tag && !card.dataset.tags?.split(' ').includes(tag);
+      });
+    }),
+  );
+</script>
+
+<style>
+  .hero { padding: 48px 0 32px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .tagline { font-size: 1.2rem; color: var(--muted); margin: 0 0 20px; }
+  .big { font-size: 1rem; gap: 24px; }
+  .big b { color: var(--text); font-size: 1.3rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .chip { font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer; }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+  .about { margin-top: 64px; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); max-width: 760px; }
+  .about h2 { margin-top: 0; }
+  .about p { color: var(--muted); }
+</style>

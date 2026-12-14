@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getStats, fmtDate } from '../lib/github';
+interface Props { app: CollectionEntry<'apps'> }
+const { app } = Astro.props;
+const d = app.data;
+const stats = await getStats(d.repo);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const shot = d.screenshots[0];
+---
+<article class="card" data-tags={d.tags.join(' ')}>
+  <a class="thumb" href={`${base}/apps/${app.id}/`}>
+    {shot ? <Image src={shot.src} alt={shot.alt} width={640} /> : <span class="emoji">{d.icon}</span>}
+  </a>
+  <div class="body">
+    <div class="head">
+      <span class="icon">{d.icon}</span>
+      <h3><a href={`${base}/apps/${app.id}/`}>{d.title}</a></h3>
+      {d.status !== 'live' && <span class={`pill status-${d.status}`}>{d.status}</span>}
+    </div>
+    <p>{d.tagline}</p>
+    <div class="stats">
+      {stats && <span>★ {stats.stars}</span>}
+      {stats?.release && <span>⬇ {stats.release.downloads}</span>}
+      {stats && <span>Updated {fmtDate(stats.pushedAt)}</span>}
+      {d.platforms.length > 0 && <span>{d.platforms.join(' · ')}</span>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+  .card[hidden] { display: none; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
+  .thumb { aspect-ratio: 16/10; background: var(--accent-soft); display: grid; place-items: center; overflow: hidden; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .emoji { font-size: 3.5rem; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .icon { font-size: 1.3rem; }
+  h3 { margin: 0; font-size: 1.05rem; flex: 1; }
+  h3 a { color: var(--text); }
+  p { margin: 0; color: var(--muted); font-size: .92rem; }
+</style>
