@@ -1,7 +1,6 @@
 ---
 title: Gridbound Duel
 tagline: A tactical card and dice battle for 2 to 4 players. Plays in your browser.
-icon: 🎲
 repo: sat-l/gridbound-duel
 web: https://sat-l.github.io/gridbound-duel/
 platforms: [Web, Mobile web]

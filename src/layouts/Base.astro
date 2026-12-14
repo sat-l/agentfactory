@@ -1,7 +1,7 @@
 ---
 import { site } from '../site.config';
-interface Props { title?: string; description?: string; image?: string }
-const { title, description = site.tagline, image } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; home?: boolean }
+const { title, description = site.tagline, image, home = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const ogImage = image ? new URL(image, Astro.site) : undefined;
@@ -18,52 +18,46 @@ const ogImage = image ? new URL(image, Astro.site) : undefined;
     <meta property="og:type" content="website" />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧺</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%23222%22/><text x=%2216%22 y=%2223%22 font-family=%22Georgia,serif%22 font-size=%2220%22 fill=%22%23f4f1ea%22 text-anchor=%22middle%22>s</text></svg>" />
   </head>
   <body>
-    <header class="topbar">
-      <a class="brand" href={`${base}/`}>🧺 {site.name}</a>
+    <header class="top">
+      {home ? <span /> : <a class="brand" href={`${base}/`}>{site.name}</a>}
       <nav>
-        <a href={`${base}/#apps`}>Apps</a>
         <a href={`${base}/#about`}>About</a>
         {site.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
       </nav>
     </header>
     <main><slot /></main>
-    <footer>Built with Astro · hosted free on GitHub Pages · stats refresh nightly</footer>
+    <footer>Hosted on GitHub Pages</footer>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --bg: #f7f7f9; --card: #fff; --text: #1d1d1f; --muted: #6b6b76; --line: #e4e4ea;
-    --accent: #4f46e5; --accent-soft: #eef0ff; --radius: 14px;
-    color-scheme: light dark;
+    --paper: #f4f1ea; --ink: #1a1a1a; --muted: #6e6a63; --rule: #d6d1c6; --faint: #ebe7de;
+    --accent: #7a6a4f; /* the one muted colour: status labels */
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+    --sans: system-ui, 'Segoe UI', sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f0f12; --card: #18181d; --text: #ececf1; --muted: #9a9aa6; --line: #2a2a32; --accent: #8b8cf8; --accent-soft: #23234a; }
+    :root { --paper: #141414; --ink: #e6e3dc; --muted: #8f8b84; --rule: #2e2d2a; --faint: #1c1c1b; --accent: #a8977a; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  main { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-    max-width: 1120px; margin: 0 auto; padding: 18px 20px; }
-  .brand { font-weight: 700; font-size: 1.1rem; color: var(--text); }
-  .topbar nav { display: flex; gap: 18px; font-size: .95rem; }
-  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 32px 20px; border-top: 1px solid var(--line); }
-  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: .9rem;
-    border: 1px solid var(--line); color: var(--text); background: var(--card); }
-  .btn:hover { text-decoration: none; border-color: var(--accent); }
-  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .pill { display: inline-block; font-size: .75rem; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
-  .status-beta { background: #fff4d6; color: #8a5a00; }
-  .status-wip { background: #ffe4e4; color: #a12020; }
-  .status-archived { background: var(--line); color: var(--muted); }
-  @media (prefers-color-scheme: dark) {
-    .status-beta { background: #3a2e10; color: #f0c25c; }
-    .status-wip { background: #3d1818; color: #f08a8a; }
-  }
-  .stats { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .85rem; }
+  html { background: var(--paper); }
+  body { margin: 0 auto; max-width: 760px; padding: 0 24px; font-family: var(--serif); color: var(--ink);
+    font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--rule); }
+  a:hover { text-decoration-color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; padding: 28px 0 14px; border-bottom: 1px solid var(--ink); }
+  .brand { font-weight: 600; text-decoration: none; letter-spacing: .01em; }
+  .top nav { display: flex; gap: 20px; font-family: var(--sans); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .top nav a { text-decoration: none; color: var(--muted); }
+  .top nav a:hover { color: var(--ink); }
+  main { padding-bottom: 72px; }
+  footer { border-top: 1px solid var(--rule); padding: 18px 0 32px; font-family: var(--sans); font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+  .meta { font-family: var(--sans); font-size: 12.5px; color: var(--muted); letter-spacing: .03em; }
+  .meta span + span::before { content: '·'; margin: 0 8px; }
+  .status { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.25; }
 </style>

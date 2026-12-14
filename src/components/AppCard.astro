@@ -6,41 +6,32 @@ interface Props { app: CollectionEntry<'apps'> }
 const { app } = Astro.props;
 const d = app.data;
 const stats = await getStats(d.repo);
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/apps/${app.id}/`;
 const shot = d.screenshots[0];
 ---
-<article class="card" data-tags={d.tags.join(' ')}>
-  <a class="thumb" href={`${base}/apps/${app.id}/`}>
-    {shot ? <Image src={shot.src} alt={shot.alt} width={640} /> : <span class="emoji">{d.icon}</span>}
+<article class="row">
+  <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
+    {shot ? <Image src={shot.src} alt="" width={320} /> : <span>{d.title.charAt(0)}</span>}
   </a>
-  <div class="body">
-    <div class="head">
-      <span class="icon">{d.icon}</span>
-      <h3><a href={`${base}/apps/${app.id}/`}>{d.title}</a></h3>
-      {d.status !== 'live' && <span class={`pill status-${d.status}`}>{d.status}</span>}
-    </div>
+  <div>
+    <h3><a href={href}>{d.title}</a></h3>
     <p>{d.tagline}</p>
-    <div class="stats">
-      {stats && <span>★ {stats.stars}</span>}
-      {stats?.release && <span>⬇ {stats.release.downloads}</span>}
+    <div class="meta">
+      {d.status !== 'live' && <span class="status">{d.status}</span>}
+      {d.platforms.length > 0 && <span>{d.platforms.join(', ')}</span>}
       {stats && <span>Updated {fmtDate(stats.pushedAt)}</span>}
-      {d.platforms.length > 0 && <span>{d.platforms.join(' · ')}</span>}
     </div>
   </div>
 </article>
 
 <style>
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
-    display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
-  .card[hidden] { display: none; }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(0 0 0 / .08); }
-  .thumb { aspect-ratio: 16/10; background: var(--accent-soft); display: grid; place-items: center; overflow: hidden; }
-  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
-  .emoji { font-size: 3.5rem; }
-  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
-  .head { display: flex; align-items: center; gap: 8px; }
-  .icon { font-size: 1.3rem; }
-  h3 { margin: 0; font-size: 1.05rem; flex: 1; }
-  h3 a { color: var(--text); }
-  p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .row { display: grid; grid-template-columns: 148px 1fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .thumb { display: grid; place-items: center; aspect-ratio: 4/3; border: 1px solid var(--rule); background: var(--faint); overflow: hidden; text-decoration: none; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.05); }
+  .thumb span { font-size: 40px; color: var(--muted); }
+  h3 { margin: 0 0 4px; font-size: 21px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  p { margin: 0 0 8px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 96px 1fr; gap: 16px; } h3 { font-size: 19px; } }
 </style>

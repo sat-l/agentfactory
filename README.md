@@ -24,7 +24,6 @@ Frontmatter fields
 title        required   App name
 tagline      required   One-line pitch
 repo         required   owner/name on GitHub (must be public for stats)
-icon                    Emoji, default 📦
 web                     URL of the live web app
 download                "releases" (latest GitHub Release) or any URL
 platforms               e.g. [Web, Windows, macOS, Android]

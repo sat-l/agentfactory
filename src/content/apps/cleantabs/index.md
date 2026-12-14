@@ -1,7 +1,6 @@
 ---
 title: cleantabs
 tagline: Keep track of what you're working on across all your browser tabs.
-icon: 🗂️
 repo: sat-l/cleantabs
 download: releases
 platforms: [Chrome, Edge]

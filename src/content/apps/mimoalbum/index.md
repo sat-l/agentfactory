@@ -1,7 +1,6 @@
 ---
 title: MimoAlbum
 tagline: Organize photos and videos and search them with on-device AI. Your media never leaves your PC.
-icon: 🖼️
 repo: sat-l/MimoAlbum
 download: https://github.com/sat-l/MimoAlbum/releases
 platforms: [Windows]
