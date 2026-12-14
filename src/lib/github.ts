@@ -17,6 +17,11 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 async function gh(path: string) {
   const res = await fetch(`https://api.github.com${path}`, { headers });
   if (res.status === 404) return null;
+  if (res.status === 403 || res.status === 429) {
+    // Rate limited (common locally without GITHUB_TOKEN): build the page without stats.
+    console.warn(`[stats] GitHub API rate limited on ${path}; set GITHUB_TOKEN for stats`);
+    return null;
+  }
   if (!res.ok) throw new Error(`GitHub API ${path}: ${res.status} ${res.statusText}`);
   return res.json();
 }
@@ -24,7 +29,7 @@ async function gh(path: string) {
 async function load(repo: string): Promise<RepoStats | null> {
   const r = await gh(`/repos/${repo}`);
   if (!r) {
-    console.warn(`[stats] repo not found or private: ${repo}`);
+    console.warn(`[stats] no stats for ${repo} (not found, private, or rate limited)`);
     return null;
   }
   const rel = await gh(`/repos/${repo}/releases/latest`);

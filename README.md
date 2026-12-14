@@ -7,7 +7,7 @@ Astro static site, deployed free to GitHub Pages, rebuilt nightly to refresh Git
 
 ```powershell
 npm install
-npm run dev        # http://localhost:4321/factory/
+npm run dev        # http://localhost:4321/agentfactory/
 ```
 
 Optional, to avoid the 60 req/hr anonymous GitHub API limit: `$env:GITHUB_TOKEN = "<a read-only PAT>"` before `npm run dev`.
@@ -42,10 +42,10 @@ Edit `src/site.config.ts`: name, GitHub username, tagline, About paragraphs, lin
 
 ## Deploy (one time)
 
-1. Create a public GitHub repo `sat-l/factory`.
+1. Create a public GitHub repo `sat-l/agentfactory`.
 2. Push this folder to it on `main`.
 3. Repo Settings → Pages → Source: GitHub Actions.
-4. Live at https://sat-l.github.io/factory/ — apps at `/factory/apps/<slug>/`. Stats refresh nightly; run the workflow manually to refresh now.
+4. Live at https://sat-l.github.io/agentfactory/ — apps at `/agentfactory/apps/<slug>/`. Stats refresh nightly; run the workflow manually to refresh now.
 
 Renaming the repo? Update `base` in `astro.config.mjs` to match.
 
